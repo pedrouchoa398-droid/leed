@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0A1209">
+<title>GBC Brasil Condomínio® — Biblioteca Técnica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0A1209;
+    --surface:   #111A0F;
+    --surface2:  #172215;
+    --border:    #243320;
+    --border2:   #2E4028;
+    --text:      #D8ECD2;
+    --text2:     #8CB899;
+    --text3:     #526B4E;
+    --accent:    #5DBF78;
+    --accent2:   #3E9658;
+    --gold:      #D4A848;
+    --gold2:     #8A6820;
+    --radius:    14px;
+    --r-sm:      8px;
+    --r-pill:    999px;
+    --mono:      'DM Mono', monospace;
+    --serif:     'DM Serif Display', Georgia, serif;
+    --sans:      'Sora', system-ui, sans-serif;
+    --shadow:    0 4px 32px rgba(0,0,0,.45);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── HEADER ── */
+  #header {
+    position: sticky; top: 0; z-index: 200;
+    background: rgba(10,18,9,.88);
+    backdrop-filter: blur(18px) saturate(1.4);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+    padding: 0 20px; height: 60px;
+  }
+  .logo-box {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; box-shadow: 0 0 16px rgba(93,191,120,.2);
+  }
+  .logo-text { line-height: 1.2; }
+  .logo-text .t1 { font-family: var(--serif); font-size: 14px; color: var(--text); letter-spacing: .3px; }
+  .logo-text .t2 { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 1.5px; }
+
+  /* ── SEARCH BAR (header) ── */
+  #search-wrap {
+    flex: 1; max-width: 420px; margin-left: auto;
+    position: relative;
+  }
+  #search-input {
+    width: 100%; height: 36px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--r-pill);
+    padding: 0 36px 0 40px;
+    color: var(--text);
+    font-family: var(--sans); font-size: 14px;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  #search-input::placeholder { color: var(--text3); }
+  #search-input:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(62,150,88,.15); }
+  .search-icon {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); pointer-events: none; font-size: 15px;
+  }
+  #search-clear {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); font-size: 16px; padding: 2px;
+    display: none;
+  }
+  #search-clear.visible { display: block; }
+
+  /* ── SEARCH DROPDOWN ── */
+  #search-results {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-height: 380px; overflow-y: auto;
+    z-index: 300; display: none;
+  }
+  #search-results.visible { display: block; }
+  .sr-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+  .sr-item:last-child { border-bottom: none; }
+  .sr-item:hover { background: var(--surface2); }
+  .sr-item .sr-badge {
+    font-family: var(--mono); font-size: 10px;
+    padding: 2px 7px; border-radius: 4px;
+    flex-shrink: 0; font-weight: 500;
+  }
+  .sr-item .sr-name { font-size: 13px; color: var(--text); flex: 1; }
+  .sr-item .sr-pts { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .sr-item .sr-cat { font-size: 11px; color: var(--text3); }
+  .sr-empty { padding: 20px; text-align: center; color: var(--text3); font-size: 13px; }
+
+  /* ── LAYOUT ── */
+  #app { display: flex; min-height: calc(100vh - 60px); }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: 220px; flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 12px;
+    position: sticky; top: 60px;
+    height: calc(100vh - 60px); overflow-y: auto;
+  }
+  .nav-section { margin-bottom: 24px; }
+  .nav-label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 1.8px;
+    color: var(--text3); padding: 0 8px; margin-bottom: 6px;
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 9px;
+    width: 100%; padding: 9px 10px; border-radius: var(--r-sm);
+    background: none; border: none; cursor: pointer;
+    color: var(--text2); font-family: var(--sans); font-size: 13.5px;
+    text-align: left; transition: background .15s, color .15s;
+    position: relative;
+  }
+  .nav-btn:hover { background: var(--surface2); color: var(--text); }
+  .nav-btn.active {
+    background: rgba(93,191,120,.1);
+    color: var(--accent);
+  }
+  .nav-btn .nav-icon { font-size: 16px; flex-shrink: 0; width: 20px; text-align: center; }
+  .nav-btn .nav-count {
+    margin-left: auto; font-family: var(--mono); font-size: 10px;
+    color: var(--text3); background: var(--surface2);
+    padding: 1px 5px; border-radius: 4px;
+  }
+  .nav-divider { height: 1px; background: var(--border); margin: 8px 4px 16px; }
+
+  /* ── MAIN CONTENT ── */
+  #main { flex: 1; padding: 28px 24px; min-width: 0; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 24px; }
+  .page-title {
+    font-family: var(--serif); font-size: 26px;
+    color: var(--text); font-weight: 400;
+    letter-spacing: .2px; line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .page-subtitle { font-size: 13px; color: var(--text3); }
+
+  /* ── FILTER PILLS ── */
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .filter-pill {
+    padding: 6px 14px; border-radius: var(--r-pill);
+    background: var(--surface2); border: 1px solid var(--border2);
+    color: var(--text2); font-family: var(--sans); font-size: 13px;
+    cursor: pointer; transition: all .15s;
+  }
+  .filter-pill:hover { border-color: var(--accent2); color: var(--text); }
+  .filter-pill.active {
+    background: rgba(62,150,88,.15);
+    border-color: var(--accent2); color: var(--accent);
+  }
+
+  /* ── DASHBOARD STATS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px; margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 18px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(93,191,120,.04), transparent);
+  }
+  .stat-card .sc-num {
+    font-family: var(--serif); font-size: 40px;
+    color: var(--accent); line-height: 1; margin-bottom: 4px;
+  }
+  .stat-card .sc-label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 1.5px;
+    color: var(--text3); text-transform: uppercase;
+  }
+
+  /* ── CATEGORIES OVERVIEW ── */
+  .cats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .cat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+    cursor: pointer; transition: border-color .2s, transform .15s, box-shadow .2s;
+    position: relative; overflow: hidden;
+  }
+  .cat-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0,0,0,.35);
+  }
+  .cat-card .cc-icon { font-size: 26px; margin-bottom: 10px; }
+  .cat-card .cc-abbr {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 2px; margin-bottom: 3px;
+  }
+  .cat-card .cc-name { font-size: 14px; color: var(--text); font-weight: 500; margin-bottom: 12px; }
+  .cat-card .cc-meta {
+    display: flex; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--text3);
+  }
+  .cat-card .cc-pts {
+    margin-left: auto; font-family: var(--mono); font-size: 13px;
+    font-weight: 500;
+  }
+  .cat-card .cc-bar {
+    height: 3px; background: var(--border);
+    border-radius: 2px; margin-top: 12px; overflow: hidden;
+  }
+  .cat-card .cc-bar-fill { height: 100%; border-radius: 2px; opacity: .7; }
+
+  /* ── CREDIT LIST ── */
+  .credits-list { display: flex; flex-direction: column; gap: 8px; }
+  .credit-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    cursor: pointer; transition: all .15s;
+  }
+  .credit-row:hover { border-color: var(--border2); background: var(--surface2); }
+  .credit-row .cr-num {
+    font-family: var(--mono); font-size: 11px;
+    width: 46px; flex-shrink: 0; color: var(--text3);
+  }
+  .credit-row .cr-name { flex: 1; font-size: 14px; color: var(--text); }
+  .credit-row .cr-phase {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .8px;
+    padding: 2px 7px; border-radius: 4px;
+    background: var(--surface2); color: var(--text3); flex-shrink: 0;
+  }
+  .credit-row .cr-exemplar {
+    font-size: 10px; letter-spacing: .8px; padding: 2px 7px; border-radius: 4px;
+    background: rgba(212,168,72,.12); color: var(--gold); flex-shrink: 0;
+  }
+  .credit-row .cr-pts {
+    font-family: var(--mono); font-size: 13px; font-weight: 500;
+    flex-shrink: 0; min-width: 32px; text-align: right;
+  }
+  /* prereq row */
+  .prereq-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--r-sm);
+  }
+  .prereq-row .pr-icon { font-size: 14px; flex-shrink: 0; color: var(--gold); }
+  .prereq-row .pr-name { flex: 1; font-size: 14px; color: var(--text2); }
+  .prereq-row .pr-type {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .8px;
+    padding: 2px 7px; border-radius: 4px;
+    background: rgba(212,168,72,.08); color: var(--gold);
+  }
+
+  /* ── DETAIL MODAL / PANEL ── */
+  #detail-panel {
+    position: fixed; inset: 0; z-index: 400;
+    display: none; align-items: flex-end;
+    justify-content: center;
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(4px);
+  }
+  #detail-panel.visible { display: flex; }
+  .detail-sheet {
+    width: 100%; max-width: 680px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px 20px 0 0;
+    padding: 28px 24px 40px;
+    max-height: 90vh; overflow-y: auto;
+    animation: slideUp .25s cubic-bezier(.22,1,.36,1);
+  }
+  @media(min-width:700px) {
+    #detail-panel { align-items: center; }
+    .detail-sheet { border-radius: 20px; max-height: 80vh; }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .ds-close {
+    float: right; background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: 50%; width: 30px; height: 30px;
+    font-size: 16px; cursor: pointer; color: var(--text2);
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .ds-close:hover { background: var(--border); }
+  .ds-header { margin-bottom: 20px; }
+  .ds-cat-label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+    margin-bottom: 5px;
+  }
+  .ds-title { font-family: var(--serif); font-size: 22px; color: var(--text); line-height: 1.25; }
+  .ds-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ds-chip {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .6px;
+    padding: 4px 10px; border-radius: 6px;
+    background: var(--surface2); border: 1px solid var(--border2); color: var(--text2);
+  }
+  .ds-chip.pts { background: rgba(93,191,120,.1); border-color: var(--accent2); color: var(--accent); }
+  .ds-chip.exemplar { background: rgba(212,168,72,.1); border-color: var(--gold2); color: var(--gold); }
+  .ds-chip.fase { background: rgba(26,96,220,.08); border-color: #2a4a8a; color: #7aabf0; }
+  .ds-divider { height: 1px; background: var(--border); margin: 18px 0; }
+  .ds-section-title {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+    color: var(--text3); margin-bottom: 10px;
+  }
+  .ds-body { font-size: 14px; color: var(--text2); line-height: 1.75; }
+  .ds-note {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 12px 14px;
+    font-size: 13px; color: var(--text3); line-height: 1.65;
+  }
+
+  /* ── CATEGORY DETAIL PAGE ── */
+  .cat-detail-header {
+    display: flex; align-items: flex-start; gap: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 20px;
+    margin-bottom: 22px;
+  }
+  .cdt-icon { font-size: 38px; flex-shrink: 0; }
+  .cdt-info { flex: 1; }
+  .cdt-abbr { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; margin-bottom: 3px; }
+  .cdt-name { font-family: var(--serif); font-size: 22px; color: var(--text); margin-bottom: 8px; }
+  .cdt-desc { font-size: 14px; color: var(--text2); line-height: 1.7; }
+  .cdt-pts-box {
+    background: var(--bg); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 12px 16px;
+    text-align: center; flex-shrink: 0;
+  }
+  .cdt-pts-num { font-family: var(--serif); font-size: 32px; line-height: 1; }
+  .cdt-pts-label { font-family: var(--mono); font-size: 10px; letter-spacing: 1.5px; color: var(--text3); }
+
+  /* ── SECTION BLOCKS ── */
+  .block { margin-bottom: 20px; }
+  .block-title {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+    color: var(--text3); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+  .block-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── BACK BUTTON ── */
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); font-family: var(--sans); font-size: 13px;
+    margin-bottom: 18px; padding: 4px 0; transition: color .15s;
+  }
+  .back-btn:hover { color: var(--text2); }
+
+  /* ── INTRO PAGE ── */
+  .intro-hero {
+    text-align: center; padding: 40px 0 32px;
+  }
+  .intro-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(93,191,120,.07); border: 1px solid var(--border2);
+    border-radius: var(--r-pill); padding: 7px 16px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; color: var(--accent2);
+    margin-bottom: 24px;
+  }
+  .intro-hero h1 {
+    font-family: var(--serif); font-size: clamp(28px,5vw,44px);
+    font-weight: 400; color: var(--text); letter-spacing: .5px; margin-bottom: 4px;
+  }
+  .intro-hero h2 {
+    font-family: var(--mono); font-size: clamp(12px,2vw,16px);
+    color: var(--text3); letter-spacing: 3px; font-weight: 400; margin-bottom: 20px;
+  }
+  .intro-desc {
+    max-width: 580px; margin: 0 auto;
+    font-size: 15px; color: var(--text2); line-height: 1.8;
+  }
+  .intro-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+    gap: 16px; margin-top: 36px;
+  }
+  .intro-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px;
+  }
+  .intro-card h3 {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 2px;
+    color: var(--accent2); margin-bottom: 12px;
+  }
+  .intro-card p { font-size: 14px; color: var(--text2); line-height: 1.75; }
+  .intro-card ul { padding-left: 16px; }
+  .intro-card ul li { font-size: 14px; color: var(--text2); line-height: 1.75; margin-bottom: 4px; }
+  .cert-levels {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 36px;
+  }
+  .cert-badge {
+    flex: 1; min-width: 130px;
+    border-radius: var(--radius); padding: 16px;
+    border: 1px solid;
+  }
+  .cert-badge .cb-icon { font-size: 22px; margin-bottom: 8px; }
+  .cert-badge .cb-name { font-family: var(--serif); font-size: 18px; margin-bottom: 2px; }
+  .cert-badge .cb-pts { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; }
+
+  /* ── RESPONSIVE MOBILE ── */
+  @media (max-width: 720px) {
+    #sidebar { display: none; }
+    #main { padding: 18px 14px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .cats-grid { grid-template-columns: 1fr 1fr; }
+    .cat-card .cc-name { font-size: 13px; }
+    .detail-sheet { padding: 22px 18px 36px; }
+    #search-wrap { max-width: none; }
+    /* mobile bottom nav */
+    #mobile-nav {
+      display: flex !important;
+    }
+    #app { padding-bottom: 64px; }
+  }
+  #mobile-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
+    background: rgba(10,18,9,.95);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    height: 60px;
+  }
+  .mnav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text3); font-family: var(--sans); font-size: 10px;
+    letter-spacing: .5px; transition: color .15s;
+  }
+  .mnav-btn.active { color: var(--accent); }
+  .mnav-btn .mi { font-size: 18px; }
+
+  /* ── NO RESULTS ── */
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--text3);
+  }
+  .empty-state .em-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn .3s ease both; }
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header id="header">
+  <div class="logo-box">🌿</div>
+  <div class="logo-text">
+    <div class="t1">GBC Brasil Condomínio<sup style="font-size:9px">®</sup></div>
+    <div class="t2">BIBLIOTECA TÉCNICA · 2017</div>
+  </div>
+
+  <div id="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input id="search-input" type="text" placeholder="Pesquisar crédito, categoria, palavra-chave…" autocomplete="off" spellcheck="false">
+    <button id="search-clear" title="Limpar">✕</button>
+    <div id="search-results"></div>
+  </div>
+</header>
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+
+  <!-- ── SIDEBAR ── -->
+  <nav id="sidebar">
+    <div class="nav-section">
+      <div class="nav-label">NAVEGAÇÃO</div>
+      <button class="nav-btn" data-page="intro"><span class="nav-icon">📄</span> Introdução</button>
+      <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">◼</span> Dashboard</button>
+      <button class="nav-btn" data-page="credits"><span class="nav-icon">≡</span> Créditos</button>
+      <button class="nav-btn" data-page="prereqs"><span class="nav-icon">⚑</span> Pré-requisitos</button>
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-section">
+      <div class="nav-label">CATEGORIAS</div>
+      <!-- populated by JS -->
+    </div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main id="main"></main>
+</div>
+
+<!-- ── MOBILE NAV ── -->
+<nav id="mobile-nav">
+  <button class="mnav-btn" data-page="intro"><span class="mi">📄</span>Início</button>
+  <button class="mnav-btn active" data-page="dashboard"><span class="mi">◼</span>Resumo</button>
+  <button class="mnav-btn" data-page="credits"><span class="mi">≡</span>Créditos</button>
+  <button class="mnav-btn" data-page="prereqs"><span class="mi">⚑</span>Pré-req.</button>
+</nav>
+
+<!-- ── DETAIL PANEL ── -->
+<div id="detail-panel">
+  <div class="detail-sheet" id="detail-sheet">
+    <button class="ds-close" id="detail-close">✕</button>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════════════════ */
+const CATEGORIES = [
+  {
+    id: "IMP", name: "Implantação", abbr: "IMP", points: 21,
+    color: "#2D6A4F", accent: "#5DBF78", icon: "🏗️",
+    description: "Créditos relacionados à implantação são fundamentais para as práticas da construção sustentável. Abordam questões desde a concepção até os acabamentos finais: seleção do terreno, administração da construção e conexão com a cidade.",
+    prereqs: [
+      { name: "Controle da erosão, sedimentação e poeira na atividade da Construção", phase: "Obra" },
+      { name: "Orientações de Arquitetura Bioclimática", phase: "Projeto" },
+      { name: "Não utilizar Plantas Invasoras", phase: "Obra" },
+      { name: "Seleção do Terreno", phase: "Projeto" },
+    ],
+    credits: [
+      { num: 1, name: "Desenvolvimento Urbano Certificado (ou IMP 2 a IMP 5)", points: 10, exemplar: false,
+        desc: "Reconhece projetos localizados em áreas com planejamento urbano certificado, reduzindo o sprawl e aproveitando infraestrutura existente.",
+        obs: "Alternativo aos créditos IMP 2, 3, 4 e 5 — pontua apenas um dos grupos." },
+      { num: 2, name: "Urbanização do Entorno e Ruas Caminháveis", points: 2, exemplar: false,
+        desc: "Incentiva a localização em áreas urbanas consolidadas com calçadas adequadas, iluminação e diversidade de usos, promovendo mobilidade ativa.",
+        obs: "" },
+      { num: 3, name: "Localização Preferencialmente Desenvolvida", points: 3, exemplar: false,
+        desc: "Premia empreendimentos inseridos em áreas com infraestrutura existente, evitando expansão urbana desordenada.",
+        obs: "" },
+      { num: 4, name: "Preservação ou Restauração do Habitat", points: 2, exemplar: true,
+        desc: "Crédito voltado à proteção de áreas naturais dentro ou adjacentes ao empreendimento, preservando biodiversidade local.",
+        obs: "Crédito Exemplar disponível para desempenho excepcional comprovado." },
+      { num: 5, name: "Proximidade a Recursos Comunitários e Transporte Público", points: 3, exemplar: false,
+        desc: "Avalia a distância do empreendimento a equipamentos urbanos essenciais (escolas, postos de saúde, comércio) e linhas de transporte público.",
+        obs: "" },
+      { num: 6, name: "Acesso a Espaço Aberto", points: 1, exemplar: false,
+        desc: "Incentiva a proximidade a parques, praças e áreas verdes de uso público.", obs: "" },
+      { num: 7, name: "Redução do Impacto da Obra no Terreno", points: 1, exemplar: false,
+        desc: "Minimiza a área de intervenção durante a construção, protegendo vegetação e solo não perturbado.",
+        obs: "" },
+      { num: 8, name: "Paisagismo", points: 5, exemplar: true,
+        desc: "Promove o uso de espécies nativas ou adaptadas ao clima local, redução de áreas impermeáveis e valorização do microclima do empreendimento.",
+        obs: "Crédito Exemplar para projetos com cobertura verde ou restauração significativa de vegetação nativa." },
+      { num: 9, name: "Redução de Ilha de Calor", points: 2, exemplar: true,
+        desc: "Adoção de materiais e estratégias que reduzam a absorção de calor em coberturas e pavimentos, melhorando o conforto térmico urbano.",
+        obs: "Crédito Exemplar para projetos com índice de refletância solar (SRI) elevado." },
+      { num: 10, name: "Controle e Gerenciamento de Águas Pluviais", points: 2, exemplar: true,
+        desc: "Redução do escoamento superficial por meio de sistemas de infiltração, detenção ou aproveitamento de águas pluviais.",
+        obs: "Crédito Exemplar para gestão exemplar do ciclo hídrico." },
+    ]
+  },
+  {
+    id: "UEA", name: "Uso Eficiente da Água", abbr: "UEA", points: 12,
+    color: "#1A6B8A", accent: "#48B4D4", icon: "💧",
+    description: "Promove a redução do consumo de água potável, incentivando o uso de tecnologias eficientes, medição setorizada e aproveitamento de fontes alternativas não potáveis como água de chuva.",
+    prereqs: [
+      { name: "Uso Eficiente da Água — Básico", phase: "Projeto" },
+      { name: "Medição Única do Consumo de Água", phase: "Obra" },
+    ],
+    credits: [
+      { num: 1, name: "Uso Eficiente da Água — Otimizado", points: 3, exemplar: true,
+        desc: "Crédito de desempenho otimizado para redução do consumo de água em unidades residenciais, áreas comuns e irrigação, exigindo redução superior ao pré-requisito básico.",
+        obs: "Crédito Exemplar disponível para projetos com redução total acima de 45%." },
+      { num: 2, name: "Medição Setorizada do Consumo de Água", points: 2, exemplar: false,
+        desc: "Instalação de hidrômetros individuais por unidade habitacional e por usos distintos (irrigação, piscina, torres de resfriamento), possibilitando gestão eficiente.",
+        obs: "" },
+      { num: 3, name: "Uso de Fontes Alternativas Não Potáveis", points: 5, exemplar: false,
+        desc: "Aproveitamento de água de chuva, água cinza tratada ou água de recirculação para uso em descargas, irrigação e limpeza de pisos.",
+        obs: "Requer comprovação de sistema de tratamento e separação de redes." },
+      { num: 4, name: "Sistemas de Irrigação Eficiente", points: 2, exemplar: false,
+        desc: "Uso de sistema de irrigação por gotejamento, aspersão programável ou suspensão automática em períodos de chuva.",
+        obs: "" },
+      { num: 5, name: "Plano de Segurança da Água", points: 1, exemplar: false,
+        desc: "Elaboração de plano documentado que identifica riscos à qualidade da água e define ações preventivas e corretivas.",
+        obs: "" },
+    ]
+  },
+  {
+    id: "EA", name: "Energia e Atmosfera", abbr: "EA", points: 29,
+    color: "#7B4F12", accent: "#E8A838", icon: "⚡",
+    description: "Foca na eficiência energética dos edifícios residenciais, promovendo desempenho superior da envoltória, sistemas eficientes de aquecimento, fontes renováveis de energia e comissionamento dos sistemas instalados.",
+    prereqs: [
+      { name: "Desempenho Mínimo da Envoltória", phase: "Projeto" },
+      { name: "Fontes de Aquecimento de Água Eficientes", phase: "Projeto" },
+      { name: "Qualidade e Segurança dos Sistemas", phase: "Obra" },
+      { name: "Iluminação Artificial — Básica", phase: "Obra" },
+    ],
+    credits: [
+      { num: 1, name: "Desempenho Energético Aprimorado", points: 10, exemplar: false,
+        desc: "Desempenho energético global do edifício superior ao mínimo regulamentar, avaliado por simulação computacional ou método prescritivo.",
+        obs: "Pontuação gradual conforme percentual de redução de consumo em relação à linha de base." },
+      { num: 2, name: "Obter a Etiqueta PBE Edifica", points: 3, exemplar: false,
+        desc: "Obtenção da Etiqueta Nacional de Conservação de Energia (ENCE) para o edifício, emitida pelo INMETRO em conformidade com a Portaria INMETRO.",
+        obs: "" },
+      { num: 3, name: "Desempenho Aprimorado da Envoltória", points: 3, exemplar: false,
+        desc: "Redução da carga térmica por meio de melhorias na envoltória além do pré-requisito mínimo: sombreamento, isolamento térmico, vidros de alto desempenho.",
+        obs: "" },
+      { num: 4, name: "Fontes Eficientes de Aquecimento Solar", points: 3, exemplar: false,
+        desc: "Sistema solar térmico para aquecimento de água com eficiência comprovada e cobertura mínima definida no guia.",
+        obs: "" },
+      { num: 5, name: "Iluminação Artificial — Otimizada", points: 2, exemplar: true,
+        desc: "Sistemas de iluminação das áreas comuns com controle por sensor de presença, sensor fotoelétrico e lâmpadas LED de alta eficiência.",
+        obs: "Crédito Exemplar para projetos que integrarem automação e geração de relatórios de consumo." },
+      { num: 6, name: "Equipamentos Eletrodomésticos Eficientes", points: 1, exemplar: false,
+        desc: "Fornecimento de lista de equipamentos com Etiqueta PROCEL A ou equivalente, ou inclusão de especificação mínima no manual do morador.",
+        obs: "" },
+      { num: 7, name: "Energia Renovável", points: 4, exemplar: true,
+        desc: "Geração de energia elétrica in loco por sistemas fotovoltaicos, cogeração ou outras fontes renováveis para uso nas áreas comuns.",
+        obs: "Crédito Exemplar para projetos com 100% da demanda das áreas comuns atendida por energia renovável." },
+      { num: 8, name: "Comissionamento dos Sistemas Instalados", points: 2, exemplar: false,
+        desc: "Verificação formal de que os sistemas de ar condicionado, aquecimento, iluminação e energia foram instalados e estão operando conforme o projeto.",
+        obs: "" },
+      { num: 9, name: "Medição Básica de Energia", points: 1, exemplar: false,
+        desc: "Instalação de medidores de energia individuais por unidade habitacional e por sistemas das áreas comuns.",
+        obs: "" },
+    ]
+  },
+  {
+    id: "MR", name: "Materiais e Recursos", abbr: "MR", points: 14,
+    color: "#5C3D11", accent: "#C4793A", icon: "🧱",
+    description: "Incentiva a utilização de materiais ambientalmente responsáveis, o gerenciamento adequado de resíduos da construção e o uso de madeira legalizada e certificada, promovendo economia circular na construção civil.",
+    prereqs: [
+      { name: "Plano de Gerenciamento de Resíduos da Construção e Operação", phase: "Projeto" },
+      { name: "Madeira Legalizada", phase: "Obra" },
+    ],
+    credits: [
+      { num: 1, name: "Gerenciamento de Resíduos da Construção", points: 3, exemplar: true,
+        desc: "Desvio de resíduos sólidos da construção de aterros por meio de reciclagem, reaproveitamento ou doação, com documentação comprobatória.",
+        obs: "Crédito Exemplar para obras que atingirem 95% de desvio de aterros." },
+      { num: 2, name: "Madeira Certificada", points: 2, exemplar: true,
+        desc: "Uso de madeira com certificação de manejo sustentável (FSC ou equivalente reconhecido) em todos os elementos estruturais e temporários da obra.",
+        obs: "Crédito Exemplar para 100% dos elementos de madeira certificados." },
+      { num: 3, name: "Rotulagem Ambiental Tipo I — Materiais Certificados", points: 1, exemplar: true,
+        desc: "Uso de materiais com certificação de terceira parte por organismo acreditado (ex: CERFLOR, FSC, ABNT Ambiental).",
+        obs: "" },
+      { num: 4, name: "Rotulagem Ambiental Tipo II — Materiais Ambientalmente Preferíveis", points: 3, exemplar: true,
+        desc: "Materiais com autodeclaração ambiental por conteúdo reciclado, origem regional, reuso ou conteúdo biobásico.",
+        obs: "" },
+      { num: 5, name: "Rotulagem Ambiental Tipo III — Declaração Ambiental do Produto (DAP)", points: 3, exemplar: true,
+        desc: "Materiais com Declaração Ambiental de Produto (EPD) certificada, permitindo avaliar o impacto ambiental ao longo do ciclo de vida.",
+        obs: "Crédito de alta relevância para avaliação de Análise de Ciclo de Vida (ACV)." },
+      { num: 6, name: "Desmontabilidade e Redução de Resíduos — Sistemas Estruturais", points: 1, exemplar: false,
+        desc: "Projeto estrutural que preveja facilidade de desmontagem, reuso de componentes e redução de perdas em obra.",
+        obs: "" },
+      { num: 7, name: "Desmontabilidade e Redução de Resíduos — Elementos Não-estruturais", points: 1, exemplar: false,
+        desc: "Vedações, forros, pisos e revestimentos projetados para desmontagem e substituição sem geração excessiva de resíduo.",
+        obs: "" },
+    ]
+  },
+  {
+    id: "QAI", name: "Qualidade Ambiental Interna", abbr: "QAI", points: 16,
+    color: "#4A3070", accent: "#8E6AC7", icon: "🌬️",
+    description: "Visa garantir ambientes internos saudáveis e confortáveis para os ocupantes, abordando desempenho térmico, acústico, lumínico, controle de umidade, qualidade do ar e bem-estar dos moradores.",
+    prereqs: [
+      { name: "Controle de Emissão de Gases de Combustão", phase: "Projeto" },
+      { name: "Exaustão Localizada — Básica", phase: "Projeto" },
+      { name: "Desempenho Mínimo do Ambiente Interno", phase: "Projeto" },
+    ],
+    credits: [
+      { num: 1, name: "Desempenho Térmico", points: 3, exemplar: false,
+        desc: "Avaliação do conforto térmico das unidades habitacionais com base na NBR 15575, simulação computacional ou método simplificado.",
+        obs: "" },
+      { num: 2, name: "Desempenho Lumínico", points: 3, exemplar: false,
+        desc: "Iluminação natural adequada nas principais áreas das unidades, avaliada por fator de luz diurna ou simulação computacional.",
+        obs: "" },
+      { num: 3, name: "Desempenho Acústico", points: 3, exemplar: false,
+        desc: "Isolamento acústico entre unidades, entre unidades e áreas comuns, e em relação ao ruído externo, conforme NBR 15575.",
+        obs: "" },
+      { num: 4, name: "Controle de Umidade Local", points: 1, exemplar: false,
+        desc: "Prevenção de condensação superficial e crescimento de mofo por meio de ventilação controlada, materiais adequados e detalhamento construtivo.",
+        obs: "" },
+      { num: 5, name: "Proteção de Poluentes Provenientes da Garagem", points: 1, exemplar: false,
+        desc: "Separação física e pressurização negativa da garagem em relação às áreas habitáveis, impedindo a entrada de monóxido de carbono e outros gases.",
+        obs: "" },
+      { num: 6, name: "Controle de Partículas Contaminantes", points: 1, exemplar: false,
+        desc: "Instalação de capachos e sistemas de filtragem nas entradas do edifício para reduzir a entrada de partículas contaminantes.",
+        obs: "" },
+      { num: 7, name: "Materiais de Baixa Emissão", points: 2, exemplar: false,
+        desc: "Especificação de tintas, adesivos, selantes e revestimentos com baixo teor de compostos orgânicos voláteis (COV).",
+        obs: "Importante consultar fichas técnicas dos fabricantes para comprovação." },
+      { num: 8, name: "Saúde e Bem Estar", points: 2, exemplar: false,
+        desc: "Integração de elementos que favoreçam o bem-estar dos moradores: vistas para áreas verdes, contato visual com exterior, espaços de convivência.",
+        obs: "" },
+    ]
+  },
+  {
+    id: "RS", name: "Requisitos Sociais", abbr: "RS", points: 5,
+    color: "#1A5276", accent: "#2E86C1", icon: "🤝",
+    description: "Promove a responsabilidade social nos empreendimentos residenciais, garantindo acessibilidade universal, boas práticas durante a construção e operação, e iniciativas de liderança comunitária.",
+    prereqs: [
+      { name: "Legalidade e Qualidade", phase: "Obra" },
+    ],
+    credits: [
+      { num: 1, name: "Acessibilidade Universal", points: 1, exemplar: true,
+        desc: "Projeto e implantação de percursos acessíveis a pessoas com deficiência ou mobilidade reduzida, conforme NBR 9050 e legislação vigente.",
+        obs: "Crédito Exemplar para projetos que superarem os requisitos mínimos de acessibilidade." },
+      { num: 2, name: "Boas Práticas Sociais para Projeto e Obra", points: 2, exemplar: true,
+        desc: "Adoção de práticas de responsabilidade social durante a fase de projeto e construção: contratação local, capacitação de trabalhadores, saúde e segurança.",
+        obs: "" },
+      { num: 3, name: "Boas Práticas Sociais para Operação e Manutenção", points: 1, exemplar: false,
+        desc: "Políticas sociais para a operação do empreendimento: inclusão de moradores em ações comunitárias, gestão participativa do condomínio.",
+        obs: "" },
+      { num: 4, name: "Liderança em Ação", points: 1, exemplar: false,
+        desc: "Empreendimento reconhecido por iniciativas de liderança em sustentabilidade que excedem os requisitos do guia, servindo de modelo para o setor.",
+        obs: "" },
+    ]
+  },
+  {
+    id: "IP", name: "Inovação e Projeto", abbr: "IP", points: 10,
+    color: "#922B21", accent: "#E74C3C", icon: "💡",
+    description: "Reconhece e incentiva projetos que vão além dos critérios estabelecidos, por meio de abordagem integrada de projeto, educação ambiental dos moradores e soluções inovadoras na construção sustentável.",
+    prereqs: [
+      { name: "Manual de Operação, Uso e Manutenção", phase: "Obra" },
+    ],
+    credits: [
+      { num: 1, name: "Projeto Integrado e Planejamento", points: 3, exemplar: false,
+        desc: "Adoção de processo de projeto integrado (IPD ou equivalente) com profissionais de múltiplas disciplinas trabalhando colaborativamente desde a concepção.",
+        obs: "" },
+      { num: 2, name: "Educação e Divulgação", points: 2, exemplar: false,
+        desc: "Elaboração e distribuição de material educativo para moradores sobre o desempenho sustentável do empreendimento e como otimizar o consumo de recursos.",
+        obs: "" },
+      { num: 3, name: "Inovação e Projeto", points: 5, exemplar: false,
+        desc: "Crédito aberto para soluções inovadoras não previstas nos demais créditos do guia, desde que documentadas e com comprovação de benefício ambiental ou social significativo.",
+        obs: "Requer aprovação prévia pelo organismo certificador." },
+    ]
+  },
+  {
+    id: "CR", name: "Créditos Regionais", abbr: "CR", points: 10,
+    color: "#1E6641", accent: "#27AE60", icon: "📍",
+    description: "Considera as particularidades regionais brasileiras, permitindo que cada região do país valorize prioridades ambientais e sociais locais em seus projetos.",
+    prereqs: [],
+    credits: [
+      { num: 1, name: "Prioridades Regionais — Norte", points: 2, exemplar: false,
+        desc: "Créditos com pontuação extra para empreendimentos na Região Norte que atinjam metas em categorias prioritárias definidas regionalmente.",
+        obs: "Consultar anexo regional do guia para lista de créditos elegíveis." },
+      { num: 2, name: "Prioridades Regionais — Nordeste", points: 2, exemplar: false,
+        desc: "Créditos com pontuação extra para empreendimentos na Região Nordeste.",
+        obs: "Consultar anexo regional do guia para lista de créditos elegíveis." },
+      { num: 3, name: "Prioridades Regionais — Sul", points: 2, exemplar: false,
+        desc: "Créditos com pontuação extra para empreendimentos na Região Sul.",
+        obs: "" },
+      { num: 4, name: "Prioridades Regionais — Sudeste", points: 2, exemplar: false,
+        desc: "Créditos com pontuação extra para empreendimentos na Região Sudeste.",
+        obs: "" },
+      { num: 5, name: "Prioridades Regionais — Centro-Oeste", points: 2, exemplar: false,
+        desc: "Créditos com pontuação extra para empreendimentos na Região Centro-Oeste.",
+        obs: "" },
+    ]
+  },
+];
+
+const CERT_LEVELS = [
+  { label: "Verde",   min: 40,  max: 49,  color: "#5DBF78", icon: "🌿" },
+  { label: "Prata",   min: 50,  max: 59,  color: "#8AB4D4", icon: "🥈" },
+  { label: "Ouro",    min: 60,  max: 79,  color: "#D4A848", icon: "🥇" },
+  { label: "Platina", min: 80,  max: 110, color: "#B0A8D4", icon: "💎" },
+];
+
+/* ══════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════ */
+let currentPage = 'dashboard';
+let activeFilter = 'all'; // all | projeto | obra | prereqs | exemplar
+
+/* ══════════════════════════════════════════════════════════
+   COMPUTED
+══════════════════════════════════════════════════════════ */
+const totalCredits  = CATEGORIES.reduce((s,c)=>s+c.credits.length,0);
+const totalPrereqs  = CATEGORIES.reduce((s,c)=>s+c.prereqs.length,0);
+const totalPoints   = CATEGORIES.reduce((s,c)=>s+c.points,0);
+const totalCats     = CATEGORIES.length;
+
+/* build flat search index */
+const INDEX = [];
+CATEGORIES.forEach(cat => {
+  cat.prereqs.forEach((pr,i) => {
+    INDEX.push({ type:'prereq', catId:cat.id, catName:cat.name, catAccent:cat.accent, catIcon:cat.icon,
+                 id:`${cat.id}-PR-${i}`, num:`${cat.abbr} PRÉ-REQ`, name:pr.name, phase:pr.phase,
+                 points:0, exemplar:false, desc:'', obs:'' });
+  });
+  cat.credits.forEach(cr => {
+    INDEX.push({ type:'credit', catId:cat.id, catName:cat.name, catColor:cat.color, catAccent:cat.accent, catIcon:cat.icon,
+                 id:`${cat.id}-${cr.num}`, num:`${cat.abbr} ${cr.num}`, name:cr.name, phase:'', points:cr.points,
+                 exemplar:cr.exemplar, desc:cr.desc||'', obs:cr.obs||'' });
+  });
+});
+
+/* ══════════════════════════════════════════════════════════
+   RENDER HELPERS
+══════════════════════════════════════════════════════════ */
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})) {
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    else el.setAttribute(k, v);
+  }
+  children.flat().forEach(ch => {
+    if (ch === null || ch === undefined) return;
+    el.append(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+  });
+  return el;
+}
+
+/* ══════════════════════════════════════════════════════════
+   PAGES
+══════════════════════════════════════════════════════════ */
+function renderIntro() {
+  const wrap = h('div', {class:'fade-in'});
+
+  const hero = h('div', {class:'intro-hero'});
+  hero.innerHTML = `
+    <div class="intro-badge">🌿 GBC BRASIL CONDOMÍNIO® · 2ª VERSÃO 2017</div>
+    <h1>Biblioteca Técnica</h1>
+    <h2>CERTIFICAÇÃO DE SUSTENTABILIDADE</h2>
+    <p class="intro-desc">
+      Consulta rápida ao Guia de Certificação GBC Brasil Condomínio® —
+      o sistema de referência para condomínios e edifícios residenciais multifamiliares sustentáveis do Brasil.
+    </p>
+  `;
+  wrap.appendChild(hero);
+
+  const grid = h('div', {class:'intro-grid'});
+
+  const card1 = h('div', {class:'intro-card'});
+  card1.innerHTML = `<h3>O QUE É</h3>
+    <p>Guia de Certificação para residências multifamiliares desenvolvido com mais de <strong>200 profissionais voluntários</strong> da construção civil. Evolução da GBC Brasil Casa®, adaptado em 2016–2017 para condomínios.</p>`;
+
+  const card2 = h('div', {class:'intro-card'});
+  card2.innerHTML = `<h3>ESTRUTURA</h3>
+    <ul>
+      <li><strong>8 Categorias</strong> temáticas</li>
+      <li><strong>${totalCredits} Créditos</strong> pontuáveis</li>
+      <li><strong>${totalPrereqs} Pré-requisitos</strong> obrigatórios</li>
+      <li><strong>${totalPoints} Pontos</strong> possíveis no total</li>
+    </ul>`;
+
+  const card3 = h('div', {class:'intro-card'});
+  card3.innerHTML = `<h3>FASES</h3>
+    <p><strong>Projeto</strong> — requisitos definidos em fase de concepção e documentação.<br><br>
+    <strong>Obra</strong> — requisitos verificados e atestados durante a execução.</p>`;
+
+  const card4 = h('div', {class:'intro-card'});
+  card4.innerHTML = `<h3>COMO USAR ESTA BIBLIOTECA</h3>
+    <p>Use a <strong>busca global</strong> no topo para localizar qualquer crédito por nome, número ou palavra-chave. Navegue pelas categorias na barra lateral ou pelos filtros disponíveis em cada página.</p>`;
+
+  grid.append(card1, card2, card3, card4);
+  wrap.appendChild(grid);
+
+  // cert levels
+  const clTitle = h('div', {style:'margin-top:36px;margin-bottom:12px;'},
+    h('div', {class:'block-title'}, 'NÍVEIS DE CERTIFICAÇÃO'));
+  wrap.appendChild(clTitle);
+
+  const clRow = h('div', {class:'cert-levels'});
+  CERT_LEVELS.forEach(lvl => {
+    const badge = h('div', {class:'cert-badge', style:`border-color:${lvl.color}22;background:${lvl.color}08`});
+    badge.innerHTML = `<div class="cb-icon">${lvl.icon}</div>
+      <div class="cb-name" style="color:${lvl.color}">${lvl.label}</div>
+      <div class="cb-pts" style="color:${lvl.color}88">${lvl.min}–${lvl.max} pontos</div>`;
+    clRow.appendChild(badge);
+  });
+  wrap.appendChild(clRow);
+
+  return wrap;
+}
+
+function renderDashboard() {
+  const wrap = h('div', {class:'fade-in'});
+
+  wrap.appendChild(h('div', {class:'page-header'},
+    h('div', {class:'page-title'}, 'Dashboard'),
+    h('div', {class:'page-subtitle'}, 'Visão geral da estrutura de certificação GBC Brasil Condomínio®')
+  ));
+
+  // stats
+  const stats = h('div', {class:'stats-grid'});
+  [
+    { num: totalCats,     label:'CATEGORIAS' },
+    { num: totalCredits,  label:'CRÉDITOS' },
+    { num: totalPrereqs,  label:'PRÉ-REQUISITOS' },
+    { num: totalPoints,   label:'PONTOS POSSÍVEIS' },
+  ].forEach(({num,label}) => {
+    const card = h('div', {class:'stat-card'});
+    card.innerHTML = `<div class="sc-num">${num}</div><div class="sc-label">${label}</div>`;
+    stats.appendChild(card);
+  });
+  wrap.appendChild(stats);
+
+  // cats grid
+  const bTitle = h('div', {style:'margin-bottom:12px'}, h('div', {class:'block-title'}, 'CATEGORIAS'));
+  wrap.appendChild(bTitle);
+
+  const catGrid = h('div', {class:'cats-grid'});
+  CATEGORIES.forEach(cat => {
+    const pct = Math.round((cat.points / totalPoints) * 100);
+    const card = h('div', {class:'cat-card', onclick:()=>navigate('cat-'+cat.id)},
+      h('div', {style:`position:absolute;inset:0;background:linear-gradient(135deg,${cat.color}18,transparent);border-radius:inherit`}),
+      h('div', {class:'cc-icon'}, cat.icon),
+      h('div', {class:'cc-abbr', style:`color:${cat.accent}`}, cat.abbr),
+      h('div', {class:'cc-name'}, cat.name),
+      h('div', {class:'cc-meta'},
+        h('span', {}, `${cat.credits.length} créditos`),
+        h('span', {}, `${cat.prereqs.length} pré-req`),
+        h('span', {class:'cc-pts', style:`color:${cat.accent}`}, `${cat.points}p`)
+      ),
+      h('div', {class:'cc-bar'},
+        h('div', {class:'cc-bar-fill', style:`width:${pct}%;background:${cat.accent}`})
+      )
+    );
+    catGrid.appendChild(card);
+  });
+  wrap.appendChild(catGrid);
+  return wrap;
+}
+
+function renderCredits() {
+  const wrap = h('div', {class:'fade-in'});
+  wrap.appendChild(h('div', {class:'page-header'},
+    h('div', {class:'page-title'}, 'Créditos'),
+    h('div', {class:'page-subtitle'}, `${totalCredits} créditos pontuáveis em ${totalCats} categorias`)
+  ));
+
+  // filters
+  const fb = h('div', {class:'filter-bar'});
+  [['all','Todos'],['projeto','Projeto'],['obra','Obra'],['exemplar','Exemplares']].forEach(([v,l]) => {
+    const p = h('button', {class:'filter-pill'+(activeFilter===v?' active':''), onclick:()=>{
+      activeFilter=v; wrap.replaceWith(renderCredits());
+    }}, l);
+    fb.appendChild(p);
+  });
+  wrap.appendChild(fb);
+
+  const list = h('div', {class:'credits-list'});
+
+  CATEGORIES.forEach(cat => {
+    const filtered = cat.credits.filter(cr => {
+      if (activeFilter === 'exemplar') return cr.exemplar;
+      return true; // project/obra phase is on prereqs; credits don't have distinct phase
+    });
+    if (!filtered.length) return;
+
+    const section = h('div', {style:'margin-bottom:20px'});
+    section.appendChild(h('div', {class:'block-title', style:`color:${cat.accent}`},
+      cat.icon+' '+cat.name+' ('+cat.abbr+')'));
+
+    filtered.forEach(cr => {
+      const row = h('div', {class:'credit-row', onclick:()=>openDetail(cat.id, cr.num)},
+        h('span', {class:'cr-num', style:`color:${cat.accent}`}, `${cat.abbr} ${cr.num}`),
+        h('span', {class:'cr-name'}, cr.name),
+        cr.exemplar ? h('span', {class:'cr-exemplar'}, '★ EXEMPLAR') : null,
+        h('span', {class:'cr-pts', style:`color:${cat.accent}`}, `+${cr.points}`)
+      );
+      section.appendChild(row);
+    });
+    list.appendChild(section);
+  });
+
+  wrap.appendChild(list);
+  return wrap;
+}
+
+function renderPrereqs() {
+  const wrap = h('div', {class:'fade-in'});
+  wrap.appendChild(h('div', {class:'page-header'},
+    h('div', {class:'page-title'}, 'Pré-requisitos'),
+    h('div', {class:'page-subtitle'}, `${totalPrereqs} pré-requisitos obrigatórios — não pontuam, mas são mandatórios`)
+  ));
+
+  // phase filter
+  const fb = h('div', {class:'filter-bar'});
+  [['all','Todos'],['Projeto','Projeto'],['Obra','Obra']].forEach(([v,l]) => {
+    const p = h('button', {class:'filter-pill'+(activeFilter===v?' active':''), onclick:()=>{
+      activeFilter=v; wrap.replaceWith(renderPrereqs());
+    }}, l);
+    fb.appendChild(p);
+  });
+  wrap.appendChild(fb);
+
+  const list = h('div', {class:'credits-list'});
+
+  CATEGORIES.forEach(cat => {
+    const filtered = cat.prereqs.filter(pr => {
+      if (activeFilter === 'all') return true;
+      return pr.phase === activeFilter;
+    });
+    if (!filtered.length) return;
+
+    const section = h('div', {style:'margin-bottom:20px'});
+    section.appendChild(h('div', {class:'block-title', style:`color:${cat.accent}`},
+      cat.icon+' '+cat.name));
+
+    filtered.forEach(pr => {
+      const row = h('div', {class:'prereq-row'},
+        h('span', {class:'pr-icon'}, '⚑'),
+        h('span', {class:'pr-name'}, pr.name),
+        h('span', {class:'pr-type'}, pr.phase)
+      );
+      list.appendChild(row);
+    });
+
+    list.appendChild(section);
+    filtered.forEach(pr => {
+      const row = h('div', {class:'prereq-row'},
+        h('span', {class:'pr-icon'}, '⚑'),
+        h('span', {class:'pr-name'}, pr.name),
+        h('span', {class:'pr-type'}, pr.phase)
+      );
+      section.appendChild(row);
+    });
+  });
+
+  wrap.appendChild(list);
+  return wrap;
+}
+
+function renderCatDetail(catId) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  if (!cat) return renderDashboard();
+
+  const wrap = h('div', {class:'fade-in'});
+  wrap.appendChild(h('button', {class:'back-btn', onclick:()=>navigate('dashboard')}, '← Voltar'));
+
+  // header
+  const dh = h('div', {class:'cat-detail-header', style:`border-color:${cat.accent}33`});
+  dh.innerHTML = ``;
+  const dhLeft = h('div', {class:'cdt-info'});
+  dhLeft.innerHTML = `<div class="cdt-abbr" style="color:${cat.accent}">${cat.abbr}</div>
+    <div class="cdt-name">${cat.name}</div>
+    <p class="cdt-desc">${cat.description}</p>`;
+
+  const dhPts = h('div', {class:'cdt-pts-box'});
+  dhPts.innerHTML = `<div class="cdt-pts-num" style="color:${cat.accent}">${cat.points}</div>
+    <div class="cdt-pts-label">PONTOS</div>`;
+
+  dh.append(h('div', {class:'cdt-icon'}, cat.icon), dhLeft, dhPts);
+  wrap.appendChild(dh);
+
+  // prereqs
+  if (cat.prereqs.length > 0) {
+    wrap.appendChild(h('div', {class:'block-title'}, '⚑ PRÉ-REQUISITOS OBRIGATÓRIOS'));
+    const pList = h('div', {class:'credits-list', style:'margin-bottom:20px'});
+    cat.prereqs.forEach(pr => {
+      pList.appendChild(h('div', {class:'prereq-row'},
+        h('span', {class:'pr-icon'}, '⚑'),
+        h('span', {class:'pr-name'}, pr.name),
+        h('span', {class:'pr-type'}, pr.phase)
+      ));
+    });
+    wrap.appendChild(pList);
+  }
+
+  // credits
+  wrap.appendChild(h('div', {class:'block-title'}, '◼ CRÉDITOS'));
+  const cList = h('div', {class:'credits-list'});
+  cat.credits.forEach(cr => {
+    const row = h('div', {class:'credit-row', onclick:()=>openDetail(cat.id, cr.num)},
+      h('span', {class:'cr-num', style:`color:${cat.accent}`}, `${cat.abbr} ${cr.num}`),
+      h('span', {class:'cr-name'}, cr.name),
+      cr.exemplar ? h('span', {class:'cr-exemplar'}, '★ EXEMPLAR') : null,
+      h('span', {class:'cr-pts', style:`color:${cat.accent}`}, `+${cr.points}`)
+    );
+    cList.appendChild(row);
+  });
+  wrap.appendChild(cList);
+
+  return wrap;
+}
+
+/* ══════════════════════════════════════════════════════════
+   DETAIL PANEL
+══════════════════════════════════════════════════════════ */
+function openDetail(catId, creditNum) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  const cr  = cat && cat.credits.find(c => c.num === creditNum);
+  if (!cr) return;
+
+  const body = document.getElementById('detail-body');
+  body.innerHTML = '';
+
+  const ds = h('div', {class:'ds-header'});
+  ds.innerHTML = `<div class="ds-cat-label" style="color:${cat.accent}">${cat.icon} ${cat.abbr} — ${cat.name}</div>
+    <div class="ds-title">${cat.abbr} ${cr.num} — ${cr.name}</div>`;
+
+  const chips = h('div', {class:'ds-chips'});
+  chips.innerHTML = `<span class="ds-chip pts">+${cr.points} ${cr.points===1?'ponto':'pontos'}</span>
+    <span class="ds-chip">Crédito ${cat.abbr} ${cr.num}</span>`;
+  if (cr.exemplar) chips.innerHTML += `<span class="ds-chip exemplar">★ Crédito Exemplar</span>`;
+
+  ds.appendChild(chips);
+  body.appendChild(ds);
+
+  if (cr.desc) {
+    body.appendChild(h('div', {class:'ds-divider'}));
+    body.appendChild(h('div', {class:'ds-section-title'}, 'DESCRIÇÃO'));
+    body.appendChild(h('div', {class:'ds-body'}, cr.desc));
+  }
+
+  if (cr.obs) {
+    body.appendChild(h('div', {class:'ds-divider'}));
+    body.appendChild(h('div', {class:'ds-section-title'}, 'OBSERVAÇÕES'));
+    body.appendChild(h('div', {class:'ds-note'}, cr.obs));
+  }
+
+  // related prereqs
+  if (cat.prereqs.length) {
+    body.appendChild(h('div', {class:'ds-divider'}));
+    body.appendChild(h('div', {class:'ds-section-title'}, 'PRÉ-REQUISITOS DA CATEGORIA'));
+    const plist = h('div', {style:'display:flex;flex-direction:column;gap:6px'});
+    cat.prereqs.forEach(pr => {
+      plist.appendChild(h('div', {class:'prereq-row'},
+        h('span', {class:'pr-icon'}, '⚑'),
+        h('span', {class:'pr-name'}, pr.name),
+        h('span', {class:'pr-type'}, pr.phase)
+      ));
+    });
+    body.appendChild(plist);
+  }
+
+  document.getElementById('detail-panel').classList.add('visible');
+}
+
+document.getElementById('detail-close').onclick = () => {
+  document.getElementById('detail-panel').classList.remove('visible');
+};
+document.getElementById('detail-panel').addEventListener('click', e => {
+  if (e.target === document.getElementById('detail-panel'))
+    document.getElementById('detail-panel').classList.remove('visible');
+});
+
+/* ══════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════ */
+function navigate(page) {
+  currentPage = page;
+  activeFilter = 'all';
+  renderPage();
+  updateNav();
+  document.getElementById('main').scrollTop = 0;
+  window.scrollTo(0,0);
+}
+
+function renderPage() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  let view;
+  if (currentPage === 'intro')     view = renderIntro();
+  else if (currentPage === 'dashboard') view = renderDashboard();
+  else if (currentPage === 'credits')   view = renderCredits();
+  else if (currentPage === 'prereqs')   view = renderPrereqs();
+  else if (currentPage.startsWith('cat-')) view = renderCatDetail(currentPage.replace('cat-',''));
+  else view = renderDashboard();
+  main.appendChild(view);
+}
+
+function updateNav() {
+  // sidebar
+  document.querySelectorAll('#sidebar .nav-btn[data-page]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === currentPage);
+  });
+  // cat buttons
+  document.querySelectorAll('#sidebar .nav-btn[data-cat]').forEach(btn => {
+    btn.classList.toggle('active', 'cat-'+btn.dataset.cat === currentPage);
+  });
+  // mobile nav
+  document.querySelectorAll('#mobile-nav .mnav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === currentPage);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   SIDEBAR CATEGORIES
+══════════════════════════════════════════════════════════ */
+function buildSidebar() {
+  const navSections = document.querySelectorAll('#sidebar .nav-section');
+  const catSection = navSections[1];
+
+  CATEGORIES.forEach(cat => {
+    const btn = h('button', {class:'nav-btn', 'data-cat':cat.id, onclick:()=>navigate('cat-'+cat.id)},
+      h('span', {class:'nav-icon'}, cat.icon),
+      cat.abbr,
+      h('span', {class:'nav-count'}, cat.points+'p')
+    );
+    catSection.appendChild(btn);
+  });
+
+  // wire top nav btns
+  document.querySelectorAll('#sidebar .nav-btn[data-page]').forEach(btn => {
+    btn.onclick = () => navigate(btn.dataset.page);
+  });
+  document.querySelectorAll('#mobile-nav .mnav-btn').forEach(btn => {
+    btn.onclick = () => navigate(btn.dataset.page);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   SEARCH
+══════════════════════════════════════════════════════════ */
+const searchInput   = document.getElementById('search-input');
+const searchResults = document.getElementById('search-results');
+const searchClear   = document.getElementById('search-clear');
+
+function runSearch(q) {
+  if (!q.trim()) { searchResults.classList.remove('visible'); return; }
+  const terms = q.toLowerCase().split(' ').filter(Boolean);
+  const hits = INDEX.filter(item => {
+    const haystack = `${item.num} ${item.name} ${item.catName} ${item.desc} ${item.obs} ${item.phase}`.toLowerCase();
+    return terms.every(t => haystack.includes(t));
+  }).slice(0, 20);
+
+  searchResults.innerHTML = '';
+  if (!hits.length) {
+    searchResults.innerHTML = '<div class="sr-empty">Nenhum resultado encontrado</div>';
+  } else {
+    hits.forEach(item => {
+      const badgeColor = item.type === 'prereq' ? '#8a6820' : (item.catColor||item.catAccent||'#3e9658');
+      const badgeBg    = item.type === 'prereq' ? 'rgba(212,168,72,.1)' : 'rgba(93,191,120,.08)';
+      const row = h('div', {class:'sr-item', onclick:()=>{
+        searchInput.value=''; searchResults.classList.remove('visible'); searchClear.classList.remove('visible');
+        if (item.type === 'credit') {
+          const crNum = parseInt(item.id.split('-')[1]);
+          openDetail(item.catId, crNum);
+        } else {
+          navigate('cat-'+item.catId);
+        }
+      }},
+        h('span', {class:'sr-badge', style:`color:${item.catAccent};background:${badgeBg};border:1px solid ${item.catAccent}33`}, item.num),
+        h('div', {style:'flex:1;min-width:0'},
+          h('div', {class:'sr-name'}, item.name),
+          h('div', {class:'sr-cat'}, item.catIcon+' '+item.catName+(item.phase?' · '+item.phase:''))
+        ),
+        item.points > 0 ? h('span', {class:'sr-pts'}, '+'+item.points) : null
+      );
+      searchResults.appendChild(row);
+    });
+  }
+  searchResults.classList.add('visible');
+}
+
+let searchTimer;
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  const q = searchInput.value;
+  searchClear.classList.toggle('visible', q.length > 0);
+  searchTimer = setTimeout(()=>runSearch(q), 120);
+});
+searchInput.addEventListener('focus', () => { if (searchInput.value) searchResults.classList.add('visible'); });
+searchClear.addEventListener('click', () => {
+  searchInput.value=''; searchResults.classList.remove('visible'); searchClear.classList.remove('visible');
+  searchInput.focus();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#search-wrap')) searchResults.classList.remove('visible');
+});
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { searchResults.classList.remove('visible'); searchInput.blur(); }
+});
+
+/* ══════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════ */
+buildSidebar();
+renderPage();
+</script>
+</body>
+</html>
